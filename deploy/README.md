@@ -26,6 +26,8 @@ Check it: `https://<PUBLIC_HOSTNAME>/` should send you to SSO, and after signing
 ## Update / roll back
 Change `CAFE_IMAGE` in `.env` to the new (or previous) version, then `docker compose pull && docker compose up -d`.
 
+If you also replace a `compose.yaml` whose service is still called `purrbrews-dashboard`, read [Renamed Compose service](../docs/DEPLOYMENT.md#renamed-compose-service) first.
+
 ## Back up
 Back up the `dashboard-data` volume, `.env` (it holds the encryption key) and `config/`, all together. Never run `docker compose down -v` unless you mean to delete saved mailboxes.
 

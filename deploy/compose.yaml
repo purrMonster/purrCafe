@@ -7,7 +7,7 @@
 # middleware (e.g. Authelia) that sets Remote-User / Remote-Groups / Remote-Name.
 name: ${COMPOSE_PROJECT_NAME:-purrbrews-cafe}
 services:
-  purrbrews-dashboard:
+  purrcafe:
     image: ${CAFE_IMAGE:-ghcr.io/purrmonster/purrcafe:1.1.0}
     restart: unless-stopped
     init: true
@@ -31,10 +31,10 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=${PROXY_NETWORK:-proxy}
-      - traefik.http.routers.purrbrews-dashboard.rule=Host(`${PUBLIC_HOSTNAME:?Set PUBLIC_HOSTNAME in .env}`)
-      - traefik.http.routers.purrbrews-dashboard.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
-      - traefik.http.routers.purrbrews-dashboard.middlewares=${TRAEFIK_AUTH_MIDDLEWARE:-authelia@file}
-      - traefik.http.services.purrbrews-dashboard.loadbalancer.server.port=4174
+      - traefik.http.routers.purrcafe.rule=Host(`${PUBLIC_HOSTNAME:?Set PUBLIC_HOSTNAME in .env}`)
+      - traefik.http.routers.purrcafe.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.purrcafe.middlewares=${TRAEFIK_AUTH_MIDDLEWARE:-authelia@file}
+      - traefik.http.services.purrcafe.loadbalancer.server.port=4174
     logging:
       driver: json-file
       options:

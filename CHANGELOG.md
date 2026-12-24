@@ -12,6 +12,12 @@
 - es-toolkit, ip-address and semver move to patched versions within their existing ranges.
 - Deeply nested HTML mail now gets the "no text preview" message instead of an error.
 
+### Changed
+- The Compose service, the Traefik router and service, the locally built image tag and the npm package are now called `purrcafe` instead of `purrbrews-dashboard`. The published image, the Compose project name and the data volume are unchanged.
+
+### Upgrading from 1.1.0
+Only if you run this repo's `compose.yaml` or `deploy/compose.yaml`: the container is recreated under its new name, so the first start needs `--remove-orphans`. See [docs/DEPLOYMENT.md → Renamed Compose service](docs/DEPLOYMENT.md#renamed-compose-service).
+
 ## 1.1.0 — 2026-10-14
 
 First published release image: `ghcr.io/purrmonster/purrcafe:1.1.0` (linux/amd64).

@@ -73,6 +73,19 @@ GitHub Actions publishes `ghcr.io/purrmonster/purrcafe` for `linux/amd64` after 
 
 If the package is private, run `docker login ghcr.io` on the server with a token that has `read:packages`, or make the package public in its GitHub settings.
 
+## Renamed Compose service
+
+After 1.1.0 the Compose service and its Traefik router changed from `purrbrews-dashboard` to `purrcafe`. The first time you start the new Compose file:
+
+1. If you have a `compose.override.yaml`, rename the service in it, and any `purrbrews-dashboard` router labels.
+2. Start with `--remove-orphans`:
+
+   ```sh
+   docker compose up -d --remove-orphans
+   ```
+
+Without that flag the old container keeps running beside the new one, with the same hostname and the same data volume. The flag removes containers only; the `dashboard-data` volume, and the saved mailboxes in it, are reused. To go back, restore the previous Compose file and run the same command.
+
 ## Migrating from the pre-cleanup layout
 
 Older deployments used `PUBLIC_ORIGIN`, a tracked `config/services.json`, `config/home.local.json` and a `compose.cafe.local.yaml` override run with `-p purrbrews-cafe`. Before pulling this version:
@@ -91,4 +104,4 @@ Then in `.env`:
 - Add `MAIL_IMAP_HOST` (and `MAIL_PROVIDER_NAME` if you want it shown). Mail is hidden until it is set.
 - Add `FLEET_NODES=<comma-separated Gatus names>` to keep a fixed list; empty shows every endpoint.
 
-Finally remove `compose.cafe.local.yaml`: its router label and entity-file path are now covered by `PUBLIC_HOSTNAME` and `config/home.json`. The Compose project name is still `purrbrews-cafe`, so the existing data volume is reused.
+Finally remove `compose.cafe.local.yaml`: its router label and entity-file path are now covered by `PUBLIC_HOSTNAME` and `config/home.json`. The Compose project name is still `purrbrews-cafe`, so the existing data volume is reused. Then follow [Renamed Compose service](#renamed-compose-service) for the first start.

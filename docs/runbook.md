@@ -23,6 +23,18 @@
 
 **Where we stopped / next step:** merge, then open a few real messages in the mail drawer on the next deployment. Reaching percolator needs a new release; `:1.1.0` still has the old libraries.
 
+## 2026-12-24 — Finished the purrCafe rename (branch `claude/project-thread-6p38do`)
+
+- Renamed `purrbrews-dashboard` to `purrcafe` in both Compose files (service, Traefik router and service, local image tag), `SERVICE` in `deployment/common.py`, and the npm package (the commit from PR #8, merged into this branch).
+- Kept on purpose: the Compose project `purrbrews-cafe` and the volume `dashboard-data` (renaming either would start with empty data), and the old commands in `VERIFICATION.md`, which is historical.
+- percolator is not affected. Per the fleet repo's runbook it was set up again on 2026-11-24, and purrCafe has run there since 2026-11-25 from that repo's own `stacks/apps/purrcafe`. The project card still said 1.0.0; corrected.
+- Anyone running this repo's Compose files needs `--remove-orphans` once (DEPLOYMENT.md → "Renamed Compose service").
+- Evidence: 26 server and 7 helper tests pass, and `docker compose config` accepts both files. Swapping the old Compose file for the new one with a stand-in image left both containers running on the same volume; adding `--remove-orphans` removed the old one and kept the volume.
+- Not verified: the swap with the real image behind Traefik, and percolator itself (read from the fleet repo's notes, not from the node).
+- Undo: revert the merge, then `docker compose up -d --remove-orphans` wherever the new file was started.
+
+**Where we stopped / next step:** PR open for review. Merging it also covers PR #8. After that: connect the panels on percolator (PROJECT.md, open point 1).
+
 ## 2026-10-14 — Released v1.1.0
 
 - He created tag `v1.1.0` on `a540211` and the GitHub release by hand; this session isn't allowed to push tags or create releases.
