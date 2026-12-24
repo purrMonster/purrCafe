@@ -1,5 +1,16 @@
 # Runbook
 
+## 2026-12-24 — Patched the vulnerable mail libraries (branch `claude/project-thread-r209w7`)
+
+- Why: `npm audit --omit=dev` reported 8 vulnerabilities (5 high, 3 moderate). CI blocks on high ones.
+- mailparser 3.9.33 → 3.15.9; es-toolkit, ip-address and semver updated in the lockfile only. imapflow stays at 2.2.1: it has no advisory, and leaving it keeps the mailbox connection code unchanged.
+- `overrides` in `package.json` forces domutils 4.1.2 under htmlparser2 10.1.0, which asks for `^3.2.2`. Remove the override once html-to-text accepts an htmlparser2 with a fixed domutils.
+- Evidence, on Node 22.16.0: the audit reports 0; 27 server tests (one new, for HTML-only mail) and 7 helper tests pass. Twelve sample messages gave the same output on the old and new parser, except 20,000 nested tags: the old one failed, the new one returns no text.
+- Undo: revert the commit and run `npm ci`. No data or settings change.
+- Not checked: a real mailbox, or a real Actual sync.
+
+**Where we stopped / next step:** merge, then open a few real messages in the mail drawer on the next deployment. Reaching percolator needs a new release; `:1.1.0` still has the old libraries.
+
 ## 2026-10-14 — Released v1.1.0
 
 - He created tag `v1.1.0` on `a540211` and the GitHub release by hand; this session isn't allowed to push tags or create releases.

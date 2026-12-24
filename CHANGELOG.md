@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Security
+- mailparser 3.9.33 → 3.15.9, which brings nodemailer 11.1.0. domutils is forced to 4.1.2 under htmlparser2, because no htmlparser2 release that html-to-text accepts uses a fixed version yet.
+- es-toolkit, ip-address and semver move to patched versions within their existing ranges.
+- Deeply nested HTML mail now gets the "no text preview" message instead of an error.
+
 ## 1.1.0 — 2026-10-14
 
 First published release image: `ghcr.io/purrmonster/purrcafe:1.1.0` (linux/amd64).

@@ -32,6 +32,10 @@ test('message download is bounded and UID validity is enforced',async()=> {
   client=new FakeMail();client.raw=Buffer.alloc(1_000_001);await assert.rejects(mailMessage(account,'10.1',options(client)),error=>error.status===413);
   await assert.rejects(mailMessage(account,'0.0'),error=>error.status===400);
 });
+test('an HTML-only message is previewed as readable text, without markup or scripts',async()=> {
+  const client=new FakeMail();client.raw=Buffer.from('From: Shop <shop@example.invalid>\r\nSubject: Receipt\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<style>p{color:red}</style><p>Tea &amp; <b>biscuits</b></p><script>alert(1)</script><a href="https://example.invalid/order">View order</a>');
+  const message=await mailMessage(account,'10.1',options(client));assert.equal(message.sender,'"Shop" <shop@example.invalid>');assert.match(message.text,/Tea & biscuits/);assert.match(message.text,/View order/);assert.doesNotMatch(message.text,/<|alert|color/);
+});
 test('stream limit catches a source that grows after the size check',async()=> {
   const client=new FakeMail();client.raw=Buffer.alloc(1_000_001);client.fetchOne=async()=>({size:20});await assert.rejects(mailMessage(account,'10.1',options(client)),error=>error.status===413);assert.equal(client.closed,true);
 });
