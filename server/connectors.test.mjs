@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { EventEmitter, once } from 'node:events';
 import { Readable } from 'node:stream';
 import http from 'node:http';
-import { withMailbox, mailList, mailMessage, json } from './connectors.mjs';
-import { normalizeFleet, cached, ready, normalizeBudget } from './data.mjs';
+import { withMailbox, mailList, mailMessage, json, connectors } from './connectors.mjs';
+import { normalizeFleet, normalizeBackups, projectWall, cached, ready, normalizeBudget } from './data.mjs';
 class FakeMail extends EventEmitter {
   mailbox={uidValidity:10n,exists:1}; closed=false; released=false; raw=Buffer.from('From: Friend <friend@example.invalid>\r\nSubject: A small note\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHello household.');
   async connect() {}
@@ -62,4 +62,41 @@ test('fleet without configured nodes lists every reported endpoint once',()=> {
 });
 test('mail refuses to connect when no IMAP server is configured',async()=> {
   await assert.rejects(withMailbox(account,async()=>{},{createClient:()=>{throw new Error('should not connect');}}),error=>error.status===503);
+});
+test('backup times come from the age each reading carries',()=> {
+  const now=Date.parse('2026-12-24T12:00:00Z'),hour=3600000,result=(checkedHoursAgo,success,ageHours)=>({timestamp:new Date(now-checkedHoursAgo*hour).toISOString(),success,duration:ageHours*hour*1e6});
+  const data=[
+    {key:'backup_a',results:[result(30,false,60),result(6,true,4)]},
+    {key:'backup_b',results:[result(6,false,50)]},
+    {key:'backup_c',results:[result(6,false,0)]},
+    {key:'backup_d',results:[result(40,true,4)]},
+    {key:'backup_f',results:[{timestamp:'invalid',success:true,duration:1},result(-2,true,4)]},
+    {key:'backup_g',results:[result(6,true,0)]}
+  ];
+  const keys=Object.fromEntries(['a','b','c','d','e','f','g'].map(name=>[name,`backup_${name}`]));
+  assert.deepEqual(normalizeBackups(data,keys,now).map(item=>[item.name,item.state,item.backupAt]),[
+    ['a','current','2026-12-24T02:00:00.000Z'],
+    ['b','overdue','2026-12-22T04:00:00.000Z'],
+    ['c','missing',null],
+    ['d','unknown','2026-12-22T16:00:00.000Z'],
+    ['e','unknown',null],
+    ['f','unknown',null],
+    ['g','unknown',null]
+  ]);
+});
+test('fleet and backups share one Gatus request and stay apart',async()=> {
+  let requests=0;const at=new Date().toISOString();
+  const server=http.createServer((request,response)=>{requests++;response.end(JSON.stringify([{name:'node-a',key:'fleet_node-a',results:[{timestamp:at,success:true,duration:1}]},{name:'node-a',key:'backup_node-a',results:[{timestamp:at,success:true,duration:3.6e12}]}]));});server.listen(0,'127.0.0.1');await once(server,'listening');
+  const base={ha:{},actual:{},entities:[],fleetKeys:{},fleetNodes:[],gatus:{url:`http://127.0.0.1:${server.address().port}`}};
+  try {
+    const sources=connectors({...base,backupKeys:{'node-a':'backup_node-a'}});
+    const [fleet,backups]=await Promise.all([sources.fleet(),sources.backups()]);
+    assert.deepEqual(fleet.data.map(item=>[item.name,item.state]),[['node-a','up']]);
+    assert.equal(backups.data[0].state,'current');assert.equal(Date.parse(at)-Date.parse(backups.data[0].backupAt),3600000);assert.equal(requests,1);
+    assert.equal((await connectors({...base,backupKeys:{}}).backups()).status,'not_configured');
+    assert.equal((await connectors({...base,gatus:{url:'http://127.0.0.1:1'},backupKeys:{'node-a':'backup_node-a'}}).backups()).status,'unavailable');
+  } finally {server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
+});
+test('the wall never receives backup readings',()=> {
+  const wall=projectWall({home:{data:null},budget:{data:null},fleet:{},backups:ready([]),services:[]});assert.equal('backups' in wall,false);
 });

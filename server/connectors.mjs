@@ -1,7 +1,7 @@
 import { Worker } from 'node:worker_threads';
 import { ImapFlow } from 'imapflow';
 import { simpleParser } from 'mailparser';
-import { ready, missing, unavailable, cached, normalizeFleet, weatherReading } from './data.mjs';
+import { ready, missing, unavailable, cached, normalizeFleet, normalizeBackups, weatherReading } from './data.mjs';
 import { HttpError } from './security.mjs';
 export async function json(url,options={},timeoutMs=12000) {
   const response = await fetch(url,{...options,redirect:'error',signal:AbortSignal.timeout(timeoutMs)});
@@ -51,15 +51,27 @@ export function connectors(config) {
       worker.once('error',failure);worker.once('exit',failure);
     });
   });
-  const fleet=cached(30,async()=> {
+  // One request serves both the fleet panel and the backup card.
+  const gatus=cached(30,async()=> {
     if(!config.gatus.url) return missing('Configure a backend connection to Gatus.');
     try {
       const data=await json(`${config.gatus.url}/api/v1/endpoints/statuses`,{headers:config.gatus.authorization?{Authorization:config.gatus.authorization}:{}});
       if(!Array.isArray(data)) throw new Error('Invalid Gatus statuses.');
-      return ready(normalizeFleet(data,config.fleetKeys,Date.now(),config.fleetNodes));
+      return ready(data);
     } catch { return unavailable('Gatus could not be reached or authenticated.'); }
   });
-  return {home,budget,fleet,async action(domain,service,id) {
+  const backupKeys=Object.values(config.backupKeys);
+  const fleet=async()=> {
+    const source=await gatus();
+    // Backup readings come once a day; as nodes they would always look unknown.
+    return source.data?{...source,data:normalizeFleet(source.data.filter(item=>!backupKeys.includes(item?.key)),config.fleetKeys,Date.now(),config.fleetNodes)}:source;
+  };
+  const backups=async()=> {
+    if(!backupKeys.length) return missing('No backup monitor is connected. Confirm a successful backup and restore before relying on it.');
+    const source=await gatus();
+    return source.data?{...source,data:normalizeBackups(source.data,config.backupKeys)}:source;
+  };
+  return {home,budget,fleet,backups,async action(domain,service,id) {
     if(!config.ha.url || !config.ha.token) throw new HttpError(503,'Home Assistant is not configured.');
     try { await json(`${config.ha.url}/api/services/${domain}/${service}`,{method:'POST',headers:{Authorization:`Bearer ${config.ha.token}`,'Content-Type':'application/json'},body:JSON.stringify({entity_id:id})});home.clear(); }
     catch { throw new HttpError(502,'The device command could not be confirmed. Check Home Assistant before retrying.'); }

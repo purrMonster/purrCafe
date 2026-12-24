@@ -77,6 +77,22 @@ Set `GATUS_URL` to a backend route the container can reach (plus `GATUS_AUTHORIZ
 - `GATUS_FLEET_KEYS={"node-a":"group_node-a"}` maps a node to an exact Gatus key when names differ.
 - Results older than five minutes, missing or dated in the future show as Unknown. Reachability is not proof that a node is healthy.
 
+## Backup times
+
+The backup card shows when each machine last backed up. The readings come through the same Gatus connection, from [external endpoints](https://github.com/TwiN/gatus#external-endpoints) that your own backup check pushes to about once a day.
+
+Set `GATUS_BACKUP_KEYS={"node-a":"backup_node-a"}`: the name to show, then the exact Gatus key. Leave it empty and the card says that no monitor is connected.
+
+For each machine, the check sends one result:
+
+| Found | `success` | `duration` |
+|---|---|---|
+| A recent backup | `true` | its age, e.g. `14400s` |
+| A backup that is too old | `false` | its age |
+| No backup | `false` | left out |
+
+Café works out the time as the result's timestamp minus its duration. If the check couldn't look, send nothing: after 26 hours without a new result the card says "No recent check" and keeps the last known time. The wall display never receives backup readings. An up-to-date backup is not proof that it restores.
+
 ## Service shortcuts
 
 Edit `config/services.json` (start from `config/services.example.json`). Each entry has `name`, `group`, and either `host` (combined with `DOMAIN`) or a full `url`. `admin: true` hides it from household accounts; `note` explains an entry without a web interface. Shortcuts rely on each destination's own authentication.

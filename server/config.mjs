@@ -86,6 +86,8 @@ for (const item of services) {
 
 const fleetKeys = env.GATUS_FLEET_KEYS ? JSON.parse(env.GATUS_FLEET_KEYS) : {};
 if (!fleetKeys || typeof fleetKeys !== 'object' || Array.isArray(fleetKeys)) throw new Error('GATUS_FLEET_KEYS must be a JSON object.');
+const backupKeys = env.GATUS_BACKUP_KEYS ? JSON.parse(env.GATUS_BACKUP_KEYS) : {};
+if (!backupKeys || typeof backupKeys !== 'object' || Array.isArray(backupKeys) || Object.values(backupKeys).some(key=>typeof key !== 'string')) throw new Error('GATUS_BACKUP_KEYS must be a JSON object of names and Gatus keys.');
 
 export const config = {
   local, port, origin, host:local ? '127.0.0.1' : env.HOST || '127.0.0.1', key, trusted, domain, entities, timezone, locale, currency,
@@ -96,5 +98,5 @@ export const config = {
   tally:{url:url(env.TALLY_URL)},
   gatus:{url:url(env.GATUS_URL),authorization:env.GATUS_AUTHORIZATION},
   fleetNodes:list(env.FLEET_NODES).slice(0,24),
-  fleetKeys, services
+  fleetKeys, backupKeys, services
 };

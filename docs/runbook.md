@@ -10,7 +10,7 @@
 - Not checked: the real tabbyTally, luwak or Home Assistant.
 - Undo: revert, and delete `data/tally/`.
 
-**Where we stopped / next step:** merge, release 1.2.0, pin it in the fleet repo, then connect the real apps.
+**Where we stopped / next step:** he asked for one pull request, so the branch now also holds the mail fix, the rename and the backup card below. Merge it, release 1.2.0, pin it in the fleet repo, then connect the real apps.
 
 ## 2026-12-24 — Patched the vulnerable mail libraries (branch `claude/project-thread-r209w7`)
 
@@ -34,6 +34,16 @@
 - Undo: revert the merge, then `docker compose up -d --remove-orphans` wherever the new file was started.
 
 **Where we stopped / next step:** PR open for review. Merging it also covers PR #8. After that: connect the panels on percolator (PROJECT.md, open point 1).
+
+## 2026-12-24 — Real backup times on the backup card
+
+- The card's text was hardcoded. It now lists each configured backup with its time and state, read from Gatus external endpoints (`GATUS_BACKUP_KEYS`). The fleet's morning check sends the readings; that half is in purrbrews-containers.
+- Why Gatus: Café already reads it, so there is no new service or connection. If Gatus is ever turned off, as the project card planned on 2026-10-23, this card and the fleet panel both need another source.
+- The backup's age travels as the result's duration, because Gatus stamps pushed results itself and has no field for another time.
+- Not checked: the live fleet.
+- To undo: empty `GATUS_BACKUP_KEYS`, or revert this change.
+
+**Where we stopped / next step:** merge, release a new version, then update the image pin in purrbrews-containers.
 
 ## 2026-10-14 — Released v1.1.0
 
