@@ -12,7 +12,7 @@ console.log(JSON.stringify({configured:{homeUrl:!!config.ha.url,homeToken:!!conf
 selectedEntities:config.entities.length,actualUrl:!!config.actual.url,actualSyncId:!!config.actual.syncId,
 actualAuthentication:!!(config.actual.sessionToken||config.actual.password),mailServer:!!config.mail.host,
 gatusUrl:!!config.gatus.url,fleetNodes:config.fleetNodes.length}}));
-try {for(const name of ['home','budget','fleet']) {
+try {for(const name of ['home','budget','fleet','backups']) {
 const result=await sources[name]();
 console.log(JSON.stringify({source:name,status:result.status,message:result.message||null}));
 }} finally {await sources.close();}

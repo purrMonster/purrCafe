@@ -57,8 +57,8 @@ const server=http.createServer({maxHeaderSize:16384},async(request,response)=> {
     if(['POST','DELETE'].includes(request.method)) {mutation(request.headers,config.origin);limit(`write:${user.username}`,15);}
     if(pathname==='/api/session' && request.method==='GET') return send({...user,local:config.local,timezone:config.timezone,locale:config.locale,mailProvider:config.mail.provider,mailEnabled:Boolean(config.mail.host)});
     if(pathname==='/api/overview' && request.method==='GET') {
-      const [home,budget,fleet]=await Promise.all([sources.home(),sources.budget(),sources.fleet()]);
-      const data={user,home,budget,fleet,services:config.services.filter(item=>!item.admin || user.admin)};
+      const [home,budget,fleet,backups]=await Promise.all([sources.home(),sources.budget(),sources.fleet(),sources.backups()]);
+      const data={user,home,budget,fleet,backups,services:config.services.filter(item=>!item.admin || user.admin)};
       return send(user.wallOnly || url.searchParams.get('wall')==='1'?projectWall(data):data);
     }
     if(pathname==='/api/home/control' && request.method==='POST') {

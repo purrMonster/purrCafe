@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- The backup card shows when each machine last backed up, read from Gatus external endpoints. Set `GATUS_BACKUP_KEYS` to turn it on ([how](docs/CONFIGURATION.md#backup-times)). Without it the card says, as before, that no backup monitor is connected.
+
 ## 1.1.0 — 2026-10-14
 
 First published release image: `ghcr.io/purrmonster/purrcafe:1.1.0` (linux/amd64).
