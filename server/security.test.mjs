@@ -24,6 +24,13 @@ test('controls enforce entity, action, domain and wall permissions',()=> {
   assert.throws(()=>control(entities,{id:'lock.front',action:'turn_on'},false));
   assert.throws(()=>control(entities,{id:'light.other',action:'turn_on'},false));
 });
+test('vacuums and scripts have only their own actions; other kinds have none',()=> {
+  const entities=[{id:'vacuum.robot',actions:['start','return_to_base']},{id:'script.bedtime',actions:['activate']},{id:'cover.garage',actions:['turn_on']},{id:'constructor.x',actions:['turn_on']}];
+  assert.equal(control(entities,{id:'vacuum.robot',action:'return_to_base'},false).service,'return_to_base');
+  assert.deepEqual([control(entities,{id:'script.bedtime',action:'activate'},false)].map(({domain,service})=>[domain,service]),[['script','turn_on']]);
+  assert.throws(()=>control([{id:'vacuum.robot',actions:['turn_on']}],{id:'vacuum.robot',action:'turn_on'},false));
+  for(const id of ['cover.garage','constructor.x']) assert.throws(()=>control(entities,{id,action:'turn_on'},false));
+});
 test('AES-GCM detects tampering and uses unique nonces',()=> {
   const key='ab'.repeat(32),value={address:'a@example.invalid',password:'private-password'};
   const first=seal(value,key),second=seal(value,key);assert.notEqual(first.iv,second.iv);assert.deepEqual(unseal(first,key),value);

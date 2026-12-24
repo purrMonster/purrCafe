@@ -1,5 +1,17 @@
 # Runbook
 
+## 2026-12-24 — tabbyTally, luwak, vacuum and scripts (branch `claude/project-thread-57601q`)
+
+- Why: he runs tabbyTally and luwak now and asked for them in the dashboard, and for the most use out of it.
+- `server/companions.mjs` reads tabbyTally's `/api/briefing` and luwak's `/v1/briefing/spoken`. Both exist for this and only read; neither app needs a change.
+- Choices: the tabbyTally key is per person, saved encrypted in `data/tally/`, because the ledger is one person's. luwak's counts go to admins, and to the wall only with `LUWAK_WALL=true`. Both load after the page, since luwak can take 18 seconds.
+- A home action must now fit its kind of device (`ACTIONS` in `server/security.mjs`).
+- Evidence: 34 server tests pass, 7 of them new, against stand-ins with the two apps' real response shapes. Overview, settings and wall checked with fictional data at 390 to 1440 px, no console errors and no sideways scrolling.
+- Not checked: the real tabbyTally, luwak or Home Assistant.
+- Undo: revert, and delete `data/tally/`.
+
+**Where we stopped / next step:** merge, release 1.2.0, pin it in the fleet repo, then connect the real apps.
+
 ## 2026-12-24 — Patched the vulnerable mail libraries (branch `claude/project-thread-r209w7`)
 
 - Why: `npm audit --omit=dev` reported 8 vulnerabilities (5 high, 3 moderate). CI blocks on high ones.

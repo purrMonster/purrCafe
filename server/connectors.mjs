@@ -3,9 +3,9 @@ import { ImapFlow } from 'imapflow';
 import { simpleParser } from 'mailparser';
 import { ready, missing, unavailable, cached, normalizeFleet, weatherReading } from './data.mjs';
 import { HttpError } from './security.mjs';
-export async function json(url,options={}) {
-  const response = await fetch(url,{...options,redirect:'error',signal:AbortSignal.timeout(12000)});
-  if(!response.ok) throw new Error('Upstream request failed.');
+export async function json(url,options={},timeoutMs=12000) {
+  const response = await fetch(url,{...options,redirect:'error',signal:AbortSignal.timeout(timeoutMs)});
+  if(!response.ok) throw Object.assign(new Error('Upstream request failed.'),{status:response.status});
   const chunks=[];let size=0;
   for await(const chunk of response.body) {
     size+=chunk.length;

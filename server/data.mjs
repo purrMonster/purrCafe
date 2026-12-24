@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { seal, unseal, userKey } from './security.mjs';
 export class Accounts {
-  constructor(dir,key) { this.dir = join(dir,'accounts'); this.key = key; this.writes = new Map(); }
+  constructor(dir,key,folder='accounts') { this.dir = join(dir,folder); this.key = key; this.writes = new Map(); }
   async get(user) {
     await this.writes.get(userKey(user));
     try { return unseal(JSON.parse(await readFile(join(this.dir,`${userKey(user)}.json`),'utf8')),this.key); }

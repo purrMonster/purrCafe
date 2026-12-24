@@ -5,7 +5,7 @@
 [![Release](https://img.shields.io/github/v/release/purrMonster/purrCafe?sort=semver&display_name=tag)](https://github.com/purrMonster/purrCafe/releases/latest)
 [![Image tag](https://img.shields.io/github/v/tag/purrMonster/purrCafe?sort=semver&filter=v*&label=ghcr.io%2Fpurrmonster%2Fpurrcafe)](https://github.com/purrMonster/purrCafe/pkgs/container/purrcafe)
 
-A small, private household dashboard: home sensors and switches (Home Assistant), the month's budget (Actual Budget), each person's own inbox (any IMAP server), fleet reachability (Gatus) and a directory of your self-hosted services. It runs behind a reverse proxy with forward-auth SSO (built and tested with Traefik + Authelia) and has a separate wall-display view that never sees personal data.
+A small, private household dashboard: home sensors and switches (Home Assistant), the month's budget (Actual Budget), each person's own money (tabbyTally) and inbox (any IMAP server), the day in one line (luwak), fleet reachability (Gatus) and a directory of your self-hosted services. It runs behind a reverse proxy with forward-auth SSO (built and tested with Traefik + Authelia) and has a separate wall-display view that never sees personal data.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.jpg">

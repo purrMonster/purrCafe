@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+- **Your money**, from tabbyTally: balance, the lowest point ahead, spending, what is due and limits. Each person connects their own key in Settings and sees only their own card. It takes the budget card's place when Actual isn't configured. New setting: `TALLY_URL`.
+- **Today, from luwak**: its counts-only briefing above the cards, for admins, and on the wall with `LUWAK_WALL=true`. New settings: `LUWAK_URL`, `LUWAK_SPEAK_KEY`.
+- Home actions for vacuums (`start`, `return_to_base`) and scripts (`activate`). They stay off until an entity lists them.
+
 ### Security
 - mailparser 3.9.33 → 3.15.9, which brings nodemailer 11.1.0. domutils is forced to 4.1.2 under htmlparser2, because no htmlparser2 release that html-to-text accepts uses a fixed version yet.
 - es-toolkit, ip-address and semver move to patched versions within their existing ranges.

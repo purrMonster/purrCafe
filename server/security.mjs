@@ -14,11 +14,17 @@ export function mutation(headers, origin) {
   if (headers.origin !== origin || headers['x-purrbrews-intent'] !== 'dashboard') throw new HttpError(403, 'Send this request from the dashboard.');
   if (!String(headers['content-type']).startsWith('application/json')) throw new HttpError(415, 'Use a JSON request.');
 }
+// Everything a dashboard button may ask Home Assistant for, by kind of device.
+// Locks, alarms and covers are left out on purpose.
+export const ACTIONS = {
+  light:['turn_on','turn_off'], switch:['turn_on','turn_off'], fan:['turn_on','turn_off'], media_player:['turn_on','turn_off'],
+  vacuum:['start','return_to_base'], scene:['activate'], script:['activate']
+};
 export function control(configured, body, wallOnly) {
   const entity = configured.find(item => item.id === body.id);
   if (!entity || !entity.actions.includes(body.action) || (wallOnly && (!entity.wall || !entity.wallControl))) throw new HttpError(403, 'This device action is not allowed.');
   const domain = entity.id.split('.')[0];
-  if (!['light','switch','fan','scene','media_player'].includes(domain)) throw new HttpError(403, 'This device domain is not allowed.');
+  if (!Object.hasOwn(ACTIONS,domain) || !ACTIONS[domain].includes(body.action)) throw new HttpError(403, 'This device domain is not allowed.');
   return { domain, service: body.action === 'activate' ? 'turn_on' : body.action, entity };
 }
 export function userKey(username) { return createHash('sha256').update(username).digest('hex'); }

@@ -5,10 +5,13 @@ import proxyaddr from 'proxy-addr';
 import { config, root } from './config.mjs';
 import { HttpError, identity, personal, mutation, control } from './security.mjs';
 import { Accounts, missing, unavailable, projectWall } from './data.mjs';
+import { companions, readTally, tallyKey } from './companions.mjs';
 import { connectors, mailList, mailMessage, withMailbox } from './connectors.mjs';
 
 const trust=config.local?()=>false:proxyaddr.compile(config.trusted);
-const sources=connectors(config), accounts=new Accounts(config.dataDir,config.key);
+const sources=connectors(config), apps=companions(config);
+const accounts=new Accounts(config.dataDir,config.key), tallyKeys=new Accounts(config.dataDir,config.key,'tally');
+const briefingOn=Boolean(config.luwak.url && config.luwak.key);
 const mailBusy=new Set(), rates=new Map();
 function limit(key,max) {
   const now=Date.now();
@@ -55,11 +58,38 @@ const server=http.createServer({maxHeaderSize:16384},async(request,response)=> {
     }
     limit(`request:${user.username}`,180);
     if(['POST','DELETE'].includes(request.method)) {mutation(request.headers,config.origin);limit(`write:${user.username}`,15);}
-    if(pathname==='/api/session' && request.method==='GET') return send({...user,local:config.local,timezone:config.timezone,locale:config.locale,mailProvider:config.mail.provider,mailEnabled:Boolean(config.mail.host)});
+    if(pathname==='/api/session' && request.method==='GET') return send({...user,local:config.local,timezone:config.timezone,locale:config.locale,mailProvider:config.mail.provider,mailEnabled:Boolean(config.mail.host),tallyEnabled:Boolean(config.tally.url),briefing:briefingOn && user.admin,wallBriefing:briefingOn && config.luwak.wall});
     if(pathname==='/api/overview' && request.method==='GET') {
       const [home,budget,fleet]=await Promise.all([sources.home(),sources.budget(),sources.fleet()]);
       const data={user,home,budget,fleet,services:config.services.filter(item=>!item.admin || user.admin)};
       return send(user.wallOnly || url.searchParams.get('wall')==='1'?projectWall(data):data);
+    }
+    if(pathname==='/api/briefing' && request.method==='GET') {
+      // Counts only, but about one person's tasks and mail: for admins, and for the wall when it was switched on.
+      const wall=user.wallOnly || url.searchParams.get('wall')==='1';
+      if(wall?!config.luwak.wall:!user.admin) throw new HttpError(403,'The briefing is unavailable to this account.');
+      return send(await apps.briefing());
+    }
+    if(pathname==='/api/tally' && request.method==='GET') {
+      personal(user);
+      if(!config.tally.url) return send(missing('tabbyTally is not configured on this server.'));
+      const saved=await tallyKeys.get(user.username);
+      return send(saved?await apps.tally(user.username,saved.key):missing('Connect your tabbyTally in settings.'));
+    }
+    if(pathname==='/api/tally/account' && request.method==='GET') {
+      personal(user);return send({connected:Boolean(await tallyKeys.get(user.username))});
+    }
+    if(pathname==='/api/tally/account' && request.method==='POST') {
+      personal(user);
+      if(!config.tally.url) throw new HttpError(503,'tabbyTally is not configured on this server.');
+      const key=tallyKey((await body(request)).key);
+      if(!key) throw new HttpError(400,'Enter the briefing key from tabbyTally. It starts with tally_.');
+      try {await readTally(config.tally.url,key);}
+      catch(error) {throw error.status===401?new HttpError(422,'tabbyTally does not accept this key.'):new HttpError(502,'tabbyTally could not be read. Try again later.');}
+      await tallyKeys.set(user.username,{key});return send({message:'Your tabbyTally is connected.'});
+    }
+    if(pathname==='/api/tally/account' && request.method==='DELETE') {
+      personal(user);await tallyKeys.set(user.username,null);return send({message:'tabbyTally disconnected and the saved key removed.'});
     }
     if(pathname==='/api/home/control' && request.method==='POST') {
       const action=control(config.entities,await body(request),user.wallOnly);
