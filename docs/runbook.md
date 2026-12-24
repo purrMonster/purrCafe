@@ -1,5 +1,12 @@
 # Runbook
 
+## 2026-12-25 — Release 1.2.0 prepared (branch `claude/project-thread-57601q`)
+
+- PR 12 is merged, with PRs 8 to 11 in it. `package.json`, the lockfile and the sample `.env` files now say 1.2.0; the changelog's 1.2.0 section is the release notes.
+- Not checked: any real connection. The panels were tested with stand-ins only.
+
+**Where we stopped / next step:** merge, then create release `v1.2.0` on the merge commit. That publishes `:1.2.0`, `:1.2` and `:latest`. Then pin its digest in the fleet repo.
+
 ## 2026-12-24 — tabbyTally, luwak, vacuum and scripts (branch `claude/project-thread-57601q`)
 
 - Why: he runs tabbyTally and luwak now and asked for them in the dashboard, and for the most use out of it.

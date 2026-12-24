@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 — 2026-12-25
 
 ### Added
 - **Your money**, from tabbyTally: balance, the lowest point ahead, spending, what is due and limits. Each person connects their own key in Settings and sees only their own card. It takes the budget card's place when Actual isn't configured. New setting: `TALLY_URL`.
