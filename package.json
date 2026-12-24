@@ -1,5 +1,5 @@
 {
-  "name": "purrbrews-dashboard",
+  "name": "purrcafe",
   "version": "1.1.0",
   "private": true,
   "type": "module",
@@ -16,10 +16,15 @@
   "dependencies": {
     "@actual-app/api": "26.9.0",
     "imapflow": "2.2.1",
-    "mailparser": "3.9.33",
+    "mailparser": "3.15.9",
     "proxy-addr": "2.0.8"
   },
   "allowScripts": {
     "better-sqlite3": true
+  },
+  "overrides": {
+    "htmlparser2": {
+      "domutils": "4.1.2"
+    }
   }
 }

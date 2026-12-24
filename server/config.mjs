@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { ACTIONS } from './security.mjs';
 
 // Every deployment-specific value comes from the environment or a mounted
 // config file. Nothing here should name a real host, domain, node or provider.
@@ -52,9 +53,10 @@ for (const item of entities) {
   if (!/^[a-z_]+\.[a-z0-9_]+$/.test(item.id) || ids.has(item.id)) throw new Error('Each home entity needs a unique id.');
   ids.add(item.id); item.label = String(item.label || item.id).slice(0,100); item.area = String(item.area || 'Home').slice(0,100);
   item.actions ||= [];
-  if (!Array.isArray(item.actions) || item.actions.some(action=> !['turn_on','turn_off','activate'].includes(action))) throw new Error('Use explicit turn_on, turn_off or scene activate actions.');
-  if (item.actions.length && !['light','switch','fan','scene','media_player'].includes(item.id.split('.')[0])) throw new Error('Unsafe control domain.');
-  if (item.actions.some(action => item.id.startsWith('scene.') ? action !== 'activate' : action === 'activate')) throw new Error('Activate is only allowed for scenes.');
+  const kind = item.id.split('.')[0], allowed = Object.hasOwn(ACTIONS,kind) ? ACTIONS[kind] : [];
+  if (!Array.isArray(item.actions)) throw new Error(`${item.id}: actions must be a list.`);
+  if (item.actions.length && !allowed.length) throw new Error(`${item.id}: Unsafe control domain.`);
+  if (item.actions.some(action => !allowed.includes(action))) throw new Error(`${item.id}: use only these actions: ${allowed.join(', ')}.`);
   item.wall = item.wall === true; item.wallControl = item.wallControl === true;
 }
 
@@ -73,6 +75,8 @@ const mailPort = Number(env.MAIL_IMAP_PORT || 993);
 if (!Number.isInteger(mailPort) || mailPort < 1 || mailPort > 65535) throw new Error('Invalid MAIL_IMAP_PORT.');
 const mail = {host:hostname('MAIL_IMAP_HOST', env.MAIL_IMAP_HOST),port:mailPort,provider:String(env.MAIL_PROVIDER_NAME || '').slice(0,40)};
 
+const luwak = {url:url(env.LUWAK_URL),key:env.LUWAK_SPEAK_KEY || '',wall:env.LUWAK_WALL === 'true'};
+
 const services = jsonFile(resolve(root, env.SERVICES_FILE || 'config/services.json'), []);
 if (!Array.isArray(services)) throw new Error('SERVICES_FILE must contain a JSON array.');
 for (const item of services) {
@@ -82,14 +86,17 @@ for (const item of services) {
 
 const fleetKeys = env.GATUS_FLEET_KEYS ? JSON.parse(env.GATUS_FLEET_KEYS) : {};
 if (!fleetKeys || typeof fleetKeys !== 'object' || Array.isArray(fleetKeys)) throw new Error('GATUS_FLEET_KEYS must be a JSON object.');
+const backupKeys = env.GATUS_BACKUP_KEYS ? JSON.parse(env.GATUS_BACKUP_KEYS) : {};
+if (!backupKeys || typeof backupKeys !== 'object' || Array.isArray(backupKeys) || Object.values(backupKeys).some(key=>typeof key !== 'string')) throw new Error('GATUS_BACKUP_KEYS must be a JSON object of names and Gatus keys.');
 
 export const config = {
   local, port, origin, host:local ? '127.0.0.1' : env.HOST || '127.0.0.1', key, trusted, domain, entities, timezone, locale, currency,
   dataDir:resolve(root, env.DATA_DIR || 'data'),
   groups:{admin:env.AUTH_ADMIN_GROUP || 'purrbrews_admins',household:env.AUTH_HOUSEHOLD_GROUP || 'purrbrews_household',wall:env.AUTH_WALL_GROUP || 'purrbrews_wall_display'},
   ha:{url:url(env.HA_URL),token:env.HA_TOKEN},
-  actual, mail,
+  actual, mail, luwak,
+  tally:{url:url(env.TALLY_URL)},
   gatus:{url:url(env.GATUS_URL),authorization:env.GATUS_AUTHORIZATION},
   fleetNodes:list(env.FLEET_NODES).slice(0,24),
-  fleetKeys, services
+  fleetKeys, backupKeys, services
 };

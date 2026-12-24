@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Your money**, from tabbyTally: balance, the lowest point ahead, spending, what is due and limits. Each person connects their own key in Settings and sees only their own card. It takes the budget card's place when Actual isn't configured. New setting: `TALLY_URL`.
+- **Today, from luwak**: its counts-only briefing above the cards, for admins, and on the wall with `LUWAK_WALL=true`. New settings: `LUWAK_URL`, `LUWAK_SPEAK_KEY`.
+- Home actions for vacuums (`start`, `return_to_base`) and scripts (`activate`). They stay off until an entity lists them.
+- The backup card shows when each machine last backed up, read from Gatus external endpoints. Set `GATUS_BACKUP_KEYS` to turn it on ([how](docs/CONFIGURATION.md#backup-times)). Without it the card says, as before, that no backup monitor is connected.
+
+### Security
+- mailparser 3.9.33 → 3.15.9, which brings nodemailer 11.1.0. domutils is forced to 4.1.2 under htmlparser2, because no htmlparser2 release that html-to-text accepts uses a fixed version yet.
+- es-toolkit, ip-address and semver move to patched versions within their existing ranges.
+- Deeply nested HTML mail now gets the "no text preview" message instead of an error.
+
+### Changed
+- The Compose service, the Traefik router and service, the locally built image tag and the npm package are now called `purrcafe` instead of `purrbrews-dashboard`. The published image, the Compose project name and the data volume are unchanged.
+
+### Upgrading from 1.1.0
+Only if you run this repo's `compose.yaml` or `deploy/compose.yaml`: the container is recreated under its new name, so the first start needs `--remove-orphans`. See [docs/DEPLOYMENT.md → Renamed Compose service](docs/DEPLOYMENT.md#renamed-compose-service).
+
 ## 1.1.0 — 2026-10-14
 
 First published release image: `ghcr.io/purrmonster/purrcafe:1.1.0` (linux/amd64).

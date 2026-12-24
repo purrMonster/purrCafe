@@ -1,5 +1,50 @@
 # Runbook
 
+## 2026-12-24 — tabbyTally, luwak, vacuum and scripts (branch `claude/project-thread-57601q`)
+
+- Why: he runs tabbyTally and luwak now and asked for them in the dashboard, and for the most use out of it.
+- `server/companions.mjs` reads tabbyTally's `/api/briefing` and luwak's `/v1/briefing/spoken`. Both exist for this and only read; neither app needs a change.
+- Choices: the tabbyTally key is per person, saved encrypted in `data/tally/`, because the ledger is one person's. luwak's counts go to admins, and to the wall only with `LUWAK_WALL=true`. Both load after the page, since luwak can take 18 seconds.
+- A home action must now fit its kind of device (`ACTIONS` in `server/security.mjs`).
+- Evidence: 34 server tests pass, 7 of them new, against stand-ins with the two apps' real response shapes. Overview, settings and wall checked with fictional data at 390 to 1440 px, no console errors and no sideways scrolling.
+- Not checked: the real tabbyTally, luwak or Home Assistant.
+- Undo: revert, and delete `data/tally/`.
+
+**Where we stopped / next step:** he asked for one pull request, so the branch now also holds the mail fix, the rename and the backup card below. Merge it, release 1.2.0, pin it in the fleet repo, then connect the real apps.
+
+## 2026-12-24 — Patched the vulnerable mail libraries (branch `claude/project-thread-r209w7`)
+
+- Why: `npm audit --omit=dev` reported 8 vulnerabilities (5 high, 3 moderate). CI blocks on high ones.
+- mailparser 3.9.33 → 3.15.9; es-toolkit, ip-address and semver updated in the lockfile only. imapflow stays at 2.2.1: it has no advisory, and leaving it keeps the mailbox connection code unchanged.
+- `overrides` in `package.json` forces domutils 4.1.2 under htmlparser2 10.1.0, which asks for `^3.2.2`. Remove the override once html-to-text accepts an htmlparser2 with a fixed domutils.
+- Evidence, on Node 22.16.0: the audit reports 0; 27 server tests (one new, for HTML-only mail) and 7 helper tests pass. Twelve sample messages gave the same output on the old and new parser, except 20,000 nested tags: the old one failed, the new one returns no text.
+- Undo: revert the commit and run `npm ci`. No data or settings change.
+- Not checked: a real mailbox, or a real Actual sync.
+
+**Where we stopped / next step:** merge, then open a few real messages in the mail drawer on the next deployment. Reaching percolator needs a new release; `:1.1.0` still has the old libraries.
+
+## 2026-12-24 — Finished the purrCafe rename (branch `claude/project-thread-6p38do`)
+
+- Renamed `purrbrews-dashboard` to `purrcafe` in both Compose files (service, Traefik router and service, local image tag), `SERVICE` in `deployment/common.py`, and the npm package (the commit from PR #8, merged into this branch).
+- Kept on purpose: the Compose project `purrbrews-cafe` and the volume `dashboard-data` (renaming either would start with empty data), and the old commands in `VERIFICATION.md`, which is historical.
+- percolator is not affected. Per the fleet repo's runbook it was set up again on 2026-11-24, and purrCafe has run there since 2026-11-25 from that repo's own `stacks/apps/purrcafe`. The project card still said 1.0.0; corrected.
+- Anyone running this repo's Compose files needs `--remove-orphans` once (DEPLOYMENT.md → "Renamed Compose service").
+- Evidence: 26 server and 7 helper tests pass, and `docker compose config` accepts both files. Swapping the old Compose file for the new one with a stand-in image left both containers running on the same volume; adding `--remove-orphans` removed the old one and kept the volume.
+- Not verified: the swap with the real image behind Traefik, and percolator itself (read from the fleet repo's notes, not from the node).
+- Undo: revert the merge, then `docker compose up -d --remove-orphans` wherever the new file was started.
+
+**Where we stopped / next step:** PR open for review. Merging it also covers PR #8. After that: connect the panels on percolator (PROJECT.md, open point 1).
+
+## 2026-12-24 — Real backup times on the backup card
+
+- The card's text was hardcoded. It now lists each configured backup with its time and state, read from Gatus external endpoints (`GATUS_BACKUP_KEYS`). The fleet's morning check sends the readings; that half is in purrbrews-containers.
+- Why Gatus: Café already reads it, so there is no new service or connection. If Gatus is ever turned off, as the project card planned on 2026-10-23, this card and the fleet panel both need another source.
+- The backup's age travels as the result's duration, because Gatus stamps pushed results itself and has no field for another time.
+- Not checked: the live fleet.
+- To undo: empty `GATUS_BACKUP_KEYS`, or revert this change.
+
+**Where we stopped / next step:** merge, release a new version, then update the image pin in purrbrews-containers.
+
 ## 2026-10-14 — Released v1.1.0
 
 - He created tag `v1.1.0` on `a540211` and the GitHub release by hand; this session isn't allowed to push tags or create releases.

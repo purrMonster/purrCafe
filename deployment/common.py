@@ -7,7 +7,7 @@ import tempfile
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parent.parent
-SERVICE = 'purrbrews-dashboard'
+SERVICE = 'purrcafe'
 ENV_PATH = ROOT / '.env'
 
 

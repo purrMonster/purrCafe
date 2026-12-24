@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { seal, unseal, userKey } from './security.mjs';
 export class Accounts {
-  constructor(dir,key) { this.dir = join(dir,'accounts'); this.key = key; this.writes = new Map(); }
+  constructor(dir,key,folder='accounts') { this.dir = join(dir,folder); this.key = key; this.writes = new Map(); }
   async get(user) {
     await this.writes.get(userKey(user));
     try { return unseal(JSON.parse(await readFile(join(this.dir,`${userKey(user)}.json`),'utf8')),this.key); }
@@ -61,13 +61,29 @@ export function normalizeFleet(data,keys={},now=Date.now(),nodes=[]) {
     return {name,state:!valid?'unknown':latest.success===true?'up':latest.success===false?'down':'unknown',checkedAt:latest?.timestamp || null};
   });
 }
+// How long one backup reading counts. The check that sends them runs once a day.
+const backupReadingMs=26*3600000;
+// keys: display name -> exact Gatus key. Each reading is a pushed result whose
+// duration is the age of the backup, so the backup was made at timestamp-duration.
+// No duration means the check found no backup.
+export function normalizeBackups(data,keys,now=Date.now()) {
+  return Object.entries(keys).map(([name,key])=> {
+    const results=data.find(item=>item?.key===key)?.results;
+    const latest=(Array.isArray(results)?results:[]).filter(result=>Date.parse(result?.timestamp)<=now+60000).sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp))[0];
+    if(!latest) return {name,state:'unknown',backupAt:null,checkedAt:null};
+    const checked=Date.parse(latest.timestamp);
+    const backupAt=Number.isFinite(latest.duration) && latest.duration>0?new Date(checked-latest.duration/1e6).toISOString():null;
+    const state=now-checked>backupReadingMs?'unknown':latest.success===true?(backupAt?'current':'unknown'):latest.success===false?(backupAt?'overdue':'missing'):'unknown';
+    return {name,state,backupAt,checkedAt:new Date(checked).toISOString()};
+  });
+}
 export function weatherReading(attributes={}) {
   if(!attributes || typeof attributes!=='object') return null;
   const temperature=attributes.temperature,humidity=attributes.humidity;
   if(typeof temperature!=='number' || !Number.isFinite(temperature)) return null;
   return {temperature,unit:['°C','°F'].includes(attributes.temperature_unit)?attributes.temperature_unit:'',humidity:typeof humidity==='number' && Number.isFinite(humidity) && humidity>=0 && humidity<=100?humidity:null};
 }
-export function projectWall(data) {
+export function projectWall({backups,...data}) {
   const budget = data.budget.data;
   return {...data,home:{...data.home,data:data.home.data?.filter(item=>item.wall).map(item=>({...item,actions:item.wallControl?item.actions:[]})) || null},budget:{...data.budget,data:budget?{month:budget.month,currency:budget.currency,assigned:budget.assigned,activity:budget.activity,available:budget.available}:null},services:[],user:{name:'Household display',wallOnly:true,admin:false}};
 }
