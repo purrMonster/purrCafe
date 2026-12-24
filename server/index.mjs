@@ -1,6 +1,6 @@
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { extname, resolve } from 'node:path';
 import proxyaddr from 'proxy-addr';
 import { config, root } from './config.mjs';
 import { HttpError, identity, personal, mutation, control } from './security.mjs';
@@ -35,10 +35,10 @@ async function mailbox(user,work) {
 }
 const staticFiles=new Map([
  ['/','app/index.html'],['/inbox','app/index.html'],['/wall','app/index.html'],['/settings','app/index.html'],
- ['/app.js','app/app.js'],['/app.css','app/app.css'],['/styles.css','app/styles.css'],
- ['/home-art.svg','app/home-art.svg'],['/previews/styles.css','app/styles.css'],
- ...['index.html','dashboard-overview.html','dashboard-inbox.html','wall-display.html','mockups.js'].map(name=>[`/previews/${name}`,`previews/${name}`])
+ ...['app.js','app.css','home-art.svg','icons.svg',...['bricolage','figtree'].flatMap(font=>[`fonts/${font}-latin.woff2`,`fonts/${font}-latin-ext.woff2`])].map(name=>[`/${name}`,`app/${name}`]),
+ ...['styles.css','index.html','dashboard-overview.html','dashboard-inbox.html','wall-display.html','mockups.js'].map(name=>[`/previews/${name}`,`previews/${name}`])
 ]);
+const contentTypes={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const csp="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
 const server=http.createServer({maxHeaderSize:16384},async(request,response)=> {
   response.setHeader('Cache-Control','no-store');response.setHeader('X-Content-Type-Options','nosniff');
@@ -129,8 +129,10 @@ const server=http.createServer({maxHeaderSize:16384},async(request,response)=> {
     // Mockups have inline presentation styles; live surfaces use the stricter policy.
     if(pathname.startsWith('/previews/')) response.setHeader('Content-Security-Policy',csp.replace("style-src 'self'","style-src 'self' 'unsafe-inline'"));
     const content=await readFile(resolve(root,file));
-    const type=file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.svg')?'image/svg+xml':'text/html';
-    response.writeHead(200,{'Content-Type':`${type}; charset=utf-8`});response.end(request.method==='HEAD'?undefined:content);
+    const type=contentTypes[extname(file)];
+    // Fonts never change under the same name; fetching them on every visit would only slow the page.
+    if(type==='font/woff2') response.setHeader('Cache-Control','private, max-age=604800');
+    response.writeHead(200,{'Content-Type':type.startsWith('font/')?type:`${type}; charset=utf-8`});response.end(request.method==='HEAD'?undefined:content);
   } catch(error) {
     const status=error instanceof HttpError?error.status:500;
     send({error:error instanceof HttpError?error.message:'The dashboard could not complete this request.'},status);
