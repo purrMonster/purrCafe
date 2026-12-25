@@ -8,7 +8,7 @@
 name: ${COMPOSE_PROJECT_NAME:-purrbrews-cafe}
 services:
   purrcafe:
-    image: ${CAFE_IMAGE:-ghcr.io/purrmonster/purrcafe:1.1.0}
+    image: ${CAFE_IMAGE:-ghcr.io/purrmonster/purrcafe:1.2.0}
     restart: unless-stopped
     init: true
     env_file: .env
