@@ -1,10 +1,10 @@
 ---
 project: purrCafe
 status: active
-status_reason: v1.1.0 released and running on percolator from the fleet repo's stack; its panels still need their sources connected
+status_reason: v1.2.0 released and pinned in the fleet (2026-12-25); percolator last reported on 1.1.0; panels not connected
 resume_trigger: n/a
-last_activity: 2026-12-24
-last_reviewed: 2026-12-24
+last_activity: 2026-12-25
+last_reviewed: 2026-12-25
 repo: https://github.com/purrMonster/purrCafe
 related: ["[[purrbrews]]"]
 tags: [project]
@@ -20,14 +20,14 @@ Stack: plain Node 22 server, plain JS front end, 4 runtime deps, Docker image on
 | Area | State | Evidence |
 |---|---|---|
 | Code | built: all settings externalised to `.env` + untracked JSON | [main @ 7eedb49](https://github.com/purrMonster/purrCafe/commit/7eedb4980acbf633b039de8e8ae942698f144999), [CHANGELOG 1.1.0](CHANGELOG.md) |
-| Release | v1.1.0, image `ghcr.io/purrmonster/purrcafe:1.1.0` (amd64); `:edge` from main | [release v1.1.0](https://github.com/purrMonster/purrCafe/releases/tag/v1.1.0), [runbook 2026-10-14 "Released v1.1.0"](docs/runbook.md#2026-10-14--released-v110) |
-| Deployment | 1.1.0 on percolator since the 2026-11-24/25 rebuild, from the fleet repo's own `stacks/apps/purrcafe`, not this repo's Compose files; no panels connected as of 2026-11-25 | [fleet runbook, phases 5 to 8](https://github.com/purrMonster/purrbrews-containers/blob/main/runbook.md), [fleet stack](https://github.com/purrMonster/purrbrews-containers/blob/main/stacks/apps/purrcafe/README.md); version inferred: 1.1.0 is the only release published |
+| Release | v1.2.0 (2026-12-25), image `ghcr.io/purrmonster/purrcafe:1.2.0` (amd64): tabbyTally and luwak panels, home controls, backup card, new look | [release v1.2.0](https://github.com/purrMonster/purrCafe/releases/tag/v1.2.0), [CHANGELOG](CHANGELOG.md) |
+| Deployment | 1.1.0 on percolator since the 2026-11-24/25 rebuild (fleet runbook); the fleet pins 1.2.0 since 2026-12-25 (its PR 144); no panels connected | [fleet stack](https://github.com/purrMonster/purrbrews-containers/tree/main/stacks/apps/purrcafe) |
 | Tests / CI | passing: 26 server + 7 helper tests (re-run 2026-12-24); `ci` and `image` green on main 2026-10-15 | [ci.yml](.github/workflows/ci.yml), [image.yml](.github/workflows/image.yml), [Actions](https://github.com/purrMonster/purrCafe/actions) |
 
 ## Open points
 1. Connect the panels on percolator: Home Assistant token, Actual Sync ID and token, Gatus access, and each person's mailbox, per the [fleet stack's README](https://github.com/purrMonster/purrbrews-containers/blob/main/stacks/apps/purrcafe/README.md). Owner step.
 2. No live verification of 1.1.0 with real integrations yet ([runbook](docs/runbook.md)).
-3. Gatus is reachable now but will be turned off; the fleet panel then has no source (see Decisions to remake).
+3. Owner to decide whether Gatus stays: the Machines and Backups panels read it.
 4. Home Assistant: entities and allowed actions still to choose. The October weather-only selection was on the install that the rebuild replaced.
 5. Not yet verified: signed-in browser session, budget totals against the Actual client, personal mailbox connections, a dedicated wall account ([VERIFICATION](docs/VERIFICATION.md)).
 6. Delete the four merged remote branches listed below (to-do; owner's call when).
@@ -64,3 +64,4 @@ Stack: plain Node 22 server, plain JS front end, 4 runtime deps, Docker image on
 - 2026-10-23 · created by Claude (Opus 5.5)
 - 2026-10-23 · updated by Claude (Opus 5.5): owner answers applied (status active, 1.0.0 still running, Gatus to be turned off, branch cleanup as to-do, package rename in PR #8)
 - 2026-12-24 · updated by Claude (Opus 5.6): rename finished; percolator now on 1.1.0 from the fleet repo's stack; migration steps dropped
+- 2026-12-25 · release and deployment rows brought up to date by Claude after 1.2.0
