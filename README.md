@@ -43,7 +43,7 @@ For a server without a repo checkout, copy [`deploy/`](deploy/) instead. See [do
 | Path | What |
 | --- | --- |
 | `server/` | HTTP server, integrations, security checks, tests (`npm test`) |
-| `app/` | Live front end |
+| `app/` | Live front end: one stylesheet, one script, fonts and icons |
 | `config/` | `*.example.json` templates; your real `home.json` / `services.json` stay untracked |
 | `deploy/` | Standalone compose + sample `.env` that pull the published image; copy this folder to a server |
 | `deployment/` | Server-side helper scripts that never print secrets (`npm run test:deploy`) |

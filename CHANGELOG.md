@@ -8,6 +8,16 @@
 - Home actions for vacuums (`start`, `return_to_base`) and scripts (`activate`). They stay off until an entity lists them.
 - The backup card shows when each machine last backed up, read from Gatus external endpoints. Set `GATUS_BACKUP_KEYS` to turn it on ([how](docs/CONFIGURATION.md#backup-times)). Without it the card says, as before, that no backup monitor is connected.
 
+### Redesigned
+- New look for every live page: overview, inbox, wall display and settings, in light and dark. Without a choice of their own, people now get the theme their device uses.
+- The overview opens with a greeting, luwak's line and what needs attention: late bills, limits passed, machines offline, backups overdue. Each one leads to its panel.
+- Lights, switches, fans and media players are one large tile that switches on or off, and it answers at once. If the command fails it goes back and says so.
+- The wall display shows a clock and fits a landscape tablet without scrolling.
+- On a phone the page links sit at the bottom of the screen, and money and mail come before the app list.
+- Panels have plain names: Home, Your money, Budget, Your inbox, Machines, Backups, Apps.
+- Two self-hosted fonts (Bricolage Grotesque, Figtree) and Phosphor icons. Still no request leaves your own server.
+- `app/styles.css` moved to `previews/styles.css`; only the design mockups use it.
+
 ### Security
 - mailparser 3.9.33 → 3.15.9, which brings nodemailer 11.1.0. domutils is forced to 4.1.2 under htmlparser2, because no htmlparser2 release that html-to-text accepts uses a fixed version yet.
 - es-toolkit, ip-address and semver move to patched versions within their existing ranges.

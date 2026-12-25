@@ -13,7 +13,7 @@ const files = {
   'dashboard-overview.html': 'text/html',
   'dashboard-inbox.html': 'text/html',
   'wall-display.html': 'text/html',
-  'styles.css': 'text/css', // shared with the live app: ../app/styles.css
+  'styles.css': 'text/css',
   'mockups.js': 'text/javascript'
 };
 
@@ -29,7 +29,7 @@ const server = http.createServer(async (request, response) => {
     return;
   }
   try {
-    const content = await fs.readFile(file === 'styles.css' ? path.join(__dirname, '..', 'app', 'styles.css') : path.join(__dirname, file));
+    const content = await fs.readFile(path.join(__dirname, file));
     response.writeHead(200, {
       'Content-Type': `${files[file]}; charset=utf-8`,
       'Cache-Control': 'no-store',
