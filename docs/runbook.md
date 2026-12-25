@@ -2,10 +2,25 @@
 
 ## 2026-12-25 — Release 1.2.0 prepared (branch `claude/project-thread-57601q`)
 
-- PR 12 is merged, with PRs 8 to 11 in it. `package.json`, the lockfile and the sample `.env` files now say 1.2.0; the changelog's 1.2.0 section is the release notes.
+- PR 12 is merged, with PRs 8 to 11 in it, and so is the UI rework (PR 14). `package.json`, the lockfile and the sample `.env` files now say 1.2.0; the changelog's 1.2.0 section is the release notes.
 - Not checked: any real connection. The panels were tested with stand-ins only.
 
 **Where we stopped / next step:** merge, then create release `v1.2.0` on the merge commit. That publishes `:1.2.0`, `:1.2` and `:latest`. Then pin its digest in the fleet repo.
+
+## 2026-12-24 — Reworked the UI (branch `claude/project-thread-inip9f`)
+
+- Why: the owner asked for a rework, using four design skills (critique, frontend taste, UI/UX, typography).
+- Main findings on the old pages, with 13 devices and 14 apps: 2,700 px tall on a laptop and 4,900 on a phone; the wall display needed two screens; late bills and overdue backups looked like everything else because terracotta was also the colour of links and buttons; every light needed two buttons; the three top cards stretched to the tallest one.
+- Kept: the cat, the wordmark, the illustration, the green and terracotta, the page addresses, the page links and their names, all privacy rules.
+- Rules to keep: green for what can be used or is on, terracotta only for what needs attention. Panels 20 px corners, controls 12 px. Colours only as tokens at the top of `app/app.css`; the dark set is there twice on purpose.
+- `app/app.css` is now the whole live stylesheet. The mockups keep the old one in `previews/styles.css`.
+- A device command shows at once and holds for up to 15 seconds, because the server keeps a Home Assistant reading for 10.
+- The fixture (`verification/ui-fixture.mjs`) has situations: `FIXTURE=no-budget|calm|setup|errors`.
+- Evidence: 37 server and 7 helper tests pass. Fictional data at 320 to 1440 px, light and dark: no sideways scrolling, no console errors, lowest text contrast 5.4:1, every control at least 44 px.
+- Not checked: real Home Assistant, tabbyTally, luwak or mail; a real tablet or phone; Safari and Firefox.
+- Undo: revert the merge. No data or settings change.
+
+**Where we stopped / next step:** review the pull request. New panels, such as tasks, use `panel()`, `notice()` and `row()` in `app/app.js`.
 
 ## 2026-12-24 — tabbyTally, luwak, vacuum and scripts (branch `claude/project-thread-57601q`)
 
