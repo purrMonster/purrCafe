@@ -61,3 +61,7 @@ For a server without a repo checkout, copy [`deploy/`](deploy/) instead. See [do
 npm test             # server tests
 npm run test:deploy  # deployment helper tests (Python 3)
 ```
+
+## How this was built
+
+Most of purrCafe was written by Claude Code from my specs, on branches that I reviewed and merged.
