@@ -48,7 +48,7 @@ const backups = [['node-a', 'current', 14], ['node-b', calm ? 'current' : 'overd
 const services = [['Everyday', ['Photos', 'Files', 'Passwords', 'Documents']], ['Home', ['Budget', 'Recipes', 'To-do lists', 'News', 'Chat', 'Home automation']], ['Operations', ['Status', 'Accounts', 'Containers', 'Backups']]].flatMap(([group, names]) => names.map(name => name === 'Backups' ? { name, group, note: 'No web page' } : { name, group, url: `https://${name.toLowerCase().replace(/\W/g, '')}.example.invalid` }));
 
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2' };
-const pages = ['/', '/inbox', '/wall', '/settings'];
+const pages = ['/', '/money', '/inbox', '/machines', '/apps', '/settings', '/wall'];
 http.createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const url = new URL(req.url, `http://127.0.0.1:${port}`);

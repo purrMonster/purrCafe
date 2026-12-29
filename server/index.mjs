@@ -34,8 +34,8 @@ async function mailbox(user,work) {
   try {return await work();} finally {mailBusy.delete(user.username);}
 }
 const staticFiles=new Map([
- ['/','app/index.html'],['/inbox','app/index.html'],['/wall','app/index.html'],['/settings','app/index.html'],
- ...['app.js','app.css','home-art.svg','icons.svg',...['bricolage','figtree'].flatMap(font=>[`fonts/${font}-latin.woff2`,`fonts/${font}-latin-ext.woff2`])].map(name=>[`/${name}`,`app/${name}`]),
+ ...['/','/money','/inbox','/machines','/apps','/settings','/wall'].map(path=>[path,'app/index.html']),
+ ...['app.js','app.css','icons.svg','fonts/figtree-latin.woff2','fonts/figtree-latin-ext.woff2'].map(name=>[`/${name}`,`app/${name}`]),
  ...['styles.css','index.html','dashboard-overview.html','dashboard-inbox.html','wall-display.html','mockups.js'].map(name=>[`/previews/${name}`,`previews/${name}`])
 ]);
 const contentTypes={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
@@ -123,7 +123,7 @@ const server=http.createServer({maxHeaderSize:16384},async(request,response)=> {
     });
     if(pathname==='/api/mail/account' && request.method==='DELETE') return await mailbox(user,async()=>{await accounts.set(user.username,null);return send({message:'Mailbox disconnected and saved credentials removed.'});});
     if(user.wallOnly && pathname==='/') {response.writeHead(302,{Location:'/wall'});return response.end();}
-    if(user.wallOnly && ['/inbox','/settings'].includes(pathname)) throw new HttpError(403,'This page is unavailable to the wall display.');
+    if(user.wallOnly && ['/money','/inbox','/machines','/apps','/settings'].includes(pathname)) throw new HttpError(403,'This page is unavailable to the wall display.');
     const file=staticFiles.get(pathname);
     if(!file || !['GET','HEAD'].includes(request.method)) throw new HttpError(404,'Page not found.');
     // Mockups have inline presentation styles; live surfaces use the stricter policy.

@@ -29,14 +29,14 @@ test('HTTP routes enforce proxy trust, wall privacy, CSRF and real control allow
     const overview=await (await fetch(`${live.url}/api/overview`,{headers:household})).json();
     assert.equal(overview.home.data[0].state,'on');assert.equal(overview.home.data[0].attributes,undefined);
     const display=await (await fetch(`${live.url}/api/overview`,{headers:wall})).json();assert.deepEqual(display.services,[]);assert.deepEqual(display.home.data[0].actions,[]);
-    for(const path of ['/inbox','/settings','/api/mail','/api/mail/account']) assert.equal((await fetch(`${live.url}${path}`,{headers:wall})).status,403);
+    for(const path of ['/money','/inbox','/machines','/apps','/settings','/api/mail','/api/mail/account']) assert.equal((await fetch(`${live.url}${path}`,{headers:wall})).status,403);
     const commandHeaders={...household,Origin:'https://dashboard.example','Content-Type':'application/json','X-Purrbrews-Intent':'dashboard'};
     assert.equal((await fetch(`${live.url}/api/home/control`,{method:'POST',headers:{...commandHeaders,Origin:'https://other.example'},body:JSON.stringify({id:'light.room',action:'turn_off'})})).status,403);
     assert.equal((await fetch(`${live.url}/api/home/control`,{method:'POST',headers:commandHeaders,body:JSON.stringify({id:'light.other',action:'turn_off'})})).status,403);
     assert.equal((await fetch(`${live.url}/api/home/control`,{method:'POST',headers:commandHeaders,body:JSON.stringify({id:'light.room',action:'turn_off'})})).status,200);assert.equal(commands,1);
     assert.equal((await fetch(`${live.url}/.env`,{headers:household})).status,404);
     // Everything the page asks for must be on the list of files the server gives out.
-    const files=['/','/app.js','/app.css'],seen=new Set();
+    const files=['/','/money','/inbox','/machines','/apps','/settings','/wall','/app.js','/app.css'],seen=new Set();
     for(const path of files) {
       if(seen.has(path)) continue;seen.add(path);
       const response=await fetch(`${live.url}${path}`,{headers:household});assert.equal(response.status,200,path);
@@ -44,7 +44,7 @@ test('HTTP routes enforce proxy trust, wall privacy, CSRF and real control allow
       if(path.endsWith('.woff2')) assert.equal(response.headers.get('content-type'),'font/woff2');
       else if(!path.endsWith('.svg')) files.push(...[...text.matchAll(/\/(?:fonts\/)?[\w-]+\.(?:css|js|svg|woff2)\b/g)].map(match=>match[0]));
     }
-    for(const path of ['/icons.svg','/home-art.svg','/fonts/figtree-latin.woff2','/fonts/bricolage-latin-ext.woff2']) assert.ok(seen.has(path),path);
+    for(const path of ['/icons.svg','/fonts/figtree-latin.woff2','/fonts/figtree-latin-ext.woff2']) assert.ok(seen.has(path),path);
     const icons=await (await fetch(`${live.url}/icons.svg`,{headers:household})).text();
     for(const [,name] of (await readFile('app/index.html','utf8')).matchAll(/icons\.svg#([\w-]+)/g)) assert.ok(icons.includes(`id="${name}"`),name);
     assert.equal((await (await fetch(`${live.url}/api/mail`,{headers:household})).json()).status,'not_configured');
