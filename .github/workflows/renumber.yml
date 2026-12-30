@@ -1,0 +1,24 @@
+# One-time: gives the images of 1.1.0 and 1.2.0 their new numbers too. Same digests, nothing is rebuilt or removed.
+# Runs from this branch only and is deleted before the merge.
+name: renumber
+on:
+  push:
+    branches: [claude/project-thread-javu8b]
+    paths: ['.github/workflows/renumber.yml']
+permissions:
+  packages: write
+jobs:
+  retag:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          image=ghcr.io/purrmonster/purrcafe
+          for pair in 1.1.0=0.1.1 1.2.0=0.1.2; do
+            docker buildx imagetools create --tag "$image:${pair#*=}" "$image:${pair%=*}"
+          done
