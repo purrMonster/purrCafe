@@ -75,7 +75,7 @@ If the package is private, run `docker login ghcr.io` on the server with a token
 
 ## Renamed Compose service
 
-After 1.1.0 the Compose service and its Traefik router changed from `purrbrews-dashboard` to `purrcafe`. The first time you start the new Compose file:
+After 0.1.1 (first published as 1.1.0) the Compose service and its Traefik router changed from `purrbrews-dashboard` to `purrcafe`. The first time you start the new Compose file:
 
 1. If you have a `compose.override.yaml`, rename the service in it, and any `purrbrews-dashboard` router labels.
 2. Start with `--remove-orphans`:

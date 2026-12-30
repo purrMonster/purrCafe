@@ -1,5 +1,11 @@
 # Runbook
 
+## 2026-12-30 — Released 0.1.3; version numbers restarted (branch `claude/project-thread-javu8b`)
+
+- The owner chose 0.1.3 for this release and "0.<version num>" for the older ones, as in meowGram the day before. So 1.0.0 is 0.1.0, 1.1.0 is 0.1.1 and 1.2.0 is 0.1.2. Entries below use the first numbers.
+- The old image tags `:1.1.0` and `:1.2.0` stay on GHCR next to `:0.1.1` and `:0.1.2`, because the fleet still pins one. `:1.1` and `:1.2` stay too.
+- Tools that compare versions read 1.2.0 as newer than 0.1.3. Don't merge a Dependabot PR that moves purrCafe to 1.x.
+
 ## 2026-12-29 — Redesigned as the cat-shaped house (branch `claude/project-thread-javu8b`)
 
 - Why: the owner asked for the purrBrews house design and picked this direction from three drafts. It replaces the rules of 2026-12-24 below.
