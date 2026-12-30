@@ -9,7 +9,7 @@ A small, private household dashboard: home sensors and switches (Home Assistant)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.jpg">
-  <img alt="purrCafe overview page with fictional sample data" src="docs/images/dashboard-light.jpg" width="1440">
+  <img alt="purrCafe home screen with fictional sample data" src="docs/images/dashboard-light.jpg" width="1280">
 </picture>
 
 - **No framework, four runtime dependencies.** Plain Node 22 server, plain JS front end.

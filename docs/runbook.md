@@ -1,5 +1,14 @@
 # Runbook
 
+## 2026-12-29 — Redesigned as the cat-shaped house (branch `claude/project-thread-javu8b`)
+
+- Why: the owner asked for the purrBrews house design and picked this direction from three drafts. It replaces the rules of 2026-12-24 below.
+- Rules to keep: one light per page, set on `body`. Glass only for panels and navigation, never on glass. No warning colour. No inline styles: the content policy blocks them. One item at a time in the "needs you" card, and one filled button per screen.
+- What is a window: every `light`, `switch`, `fan` and `media_player` in `home.json`, at most four on a floor. Everything else is a row under "Around the house".
+- The cat sleeps only when at least one source was read, none failed or is out of date, and nothing needs anyone.
+- Evidence: 37 server and 7 helper tests pass. Fictional data in Chromium at 1280, 1024, 390 and 320 px (the last with text at twice the size), light and dark: no sideways scrolling, no console errors, every control at least 48 px high, lowest measured text contrast 4.8:1 on the brightest light.
+- Not checked: real connections, a real phone or tablet, Safari and Firefox.
+
 ## 2026-12-25 — Release 1.2.0 prepared (branch `claude/project-thread-57601q`)
 
 - PR 12 is merged, with PRs 8 to 11 in it, and so is the UI rework (PR 14). `package.json`, the lockfile and the sample `.env` files now say 1.2.0; the changelog's 1.2.0 section is the release notes.

@@ -1,7 +1,4 @@
-Both fonts are used unchanged, as the Latin and Latin Extended subsets published by Fontsource.
-
-Bricolage Grotesque (bricolage-*.woff2)
-Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
+Figtree is used unchanged, as the Latin and Latin Extended subsets published by Fontsource.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

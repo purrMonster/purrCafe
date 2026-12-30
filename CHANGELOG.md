@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+### Redesigned
+- New look for every live page, shared with tabbyTally: one warm light, frosted panels, one typeface. Night is its own design. It replaces the green look of 1.2.0.
+- The home screen is a cat-shaped house. Each light, switch, fan or media player is a window that is lit while it is on, and pressing it switches it. The cat sleeps when everything was checked and nothing needs you.
+- What needs you (late bills, limits passed, machines offline, backups overdue) comes one at a time in one card. Sources that could not be checked are named there instead of passing for good news.
+- New pages with their own addresses: `/money`, `/machines` (with backups) and `/apps`. The overview's panels moved there. The inbox lists messages by day.
+- The wall display shows the clock beside the house. Its link moved to Settings.
+- Warnings are an icon and heavier text, not a colour.
+
+### Removed
+- The light and dark button: the look follows the device. A choice saved earlier is cleared.
+- The Bricolage Grotesque font, the armchair illustration and the page footer.
+
+### Upgrading
+- No settings change. If the reverse proxy lists allowed paths, add `/money`, `/machines` and `/apps`.
+- If an app in `services.json` has "tabbyTally" in its name and a URL, bills and limits link straight to it. Otherwise they lead to the Money page.
+
 ## 1.2.0 — 2026-12-25
 
 ### Added
